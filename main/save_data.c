@@ -20,17 +20,12 @@ static char time_buf_internal[BUF] = {'\0'};
 void cd_write_task(void *arg){
     QueueHandle_t queue = *((QueueHandle_t *)arg);
     sensors_data_t *data_to_write;
-    ESP_LOGW("In CD", "Entering the loop");
     for (; ;){
-        ESP_LOGW("In CD", "Receiving Queue");
         if (xQueueReceive(queue, &data_to_write, pdMS_TO_TICKS(300)) && !stop_writing){
-            ESP_LOGW("In CD", "Receiving Queue Done");
-            ESP_LOGW("In CD", "Starting writing on cd");
             xSemaphoreTake(time_mutex, pdMS_TO_TICKS(300));
             memcpy(time_buf_internal, time_buf, BUF);
             xSemaphoreGive(time_mutex);
             cd_write("/sdcard/weather_data.csv", *data_to_write);
-            ESP_LOGW("In CD", "Writing on cd done");
         } else if (stop_writing){
             cd_deinit();
             ESP_LOGW("CD deinit", "Writing was stopped");
@@ -74,7 +69,7 @@ void cd_write(const char *path, sensors_data_t data){
     fseek(f, 0, SEEK_END);
     long position = ftell(f);
     if (position == 0)
-        fprintf(f, "TIME,TEMP,HUM,PRES\n");
+        fprintf(f, "TIME,TEMP,HUM,PRES,ERR\n");
     fprintf(f, "%s,%f,%f,%f\n", time_buf_internal, data.temp, data.hum, data.pres);
     fclose(f);
 }

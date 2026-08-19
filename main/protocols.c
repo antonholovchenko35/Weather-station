@@ -5,7 +5,6 @@
 
 static i2c_bus_handle_t i2c = NULL;
 i2c_bus_handle_t i2c_init(i2c_port_t port, gpio_num_t gpio_sda, gpio_num_t gpio_scl){
-    ESP_LOGW("In I2C", "Entered I2C");
     if (i2c == NULL){
         i2c_config_t i2c_cfg = {
             .mode = I2C_MODE_MASTER,
@@ -16,11 +15,9 @@ i2c_bus_handle_t i2c_init(i2c_port_t port, gpio_num_t gpio_sda, gpio_num_t gpio_
             .master.clk_speed = 400000
         };
         
-        ESP_LOGW("In I2C", "Creation I2C");
         i2c = i2c_bus_create(port, &i2c_cfg);
         if (i2c == NULL)
             ESP_LOGW("In I2C", "I2C null after creation");
-        ESP_LOGW("In I2C", "Creation I2C done");
     }
 
     return i2c;

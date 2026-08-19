@@ -33,11 +33,29 @@ void cd_write_task(void *arg){
     }
 }
 
+void cd_write_err_task(void *arg){
+    for (; ;){
+        size_t item_size;
+        char *item = (char *)xRingbufferReceive(error_buf, &item_size, pdMS_TO_TICKS(50));
+        if (item != NULL){
+            if (!cd_initied){
+                cd_init(GPIO_NUM_15);
+                cd_initied = 1;
+            }
+
+            FILE *f = fopen("/sdcard/sensor_err.log", "a");
+            fprintf(f, "%s; \n", item);
+            fclose(f);
+            vRingbufferReturnItem(error_buf, (void *)item);
+        } else
+            vTaskDelay(pdMS_TO_TICKS(60000));
+    }
+}
 
 esp_err_t cd_init(gpio_num_t cs){
     esp_vfs_fat_mount_config_t mount_cfg = {
         .format_if_mount_failed = true,
-        .max_files = 1
+        .max_files = 2
     };
 
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
@@ -69,7 +87,7 @@ void cd_write(const char *path, sensors_data_t data){
     fseek(f, 0, SEEK_END);
     long position = ftell(f);
     if (position == 0)
-        fprintf(f, "TIME,TEMP,HUM,PRES,ERR\n");
+        fprintf(f, "TIME,TEMP,HUM,PRES\n");
     fprintf(f, "%s,%f,%f,%f\n", time_buf_internal, data.temp, data.hum, data.pres);
     fclose(f);
 }

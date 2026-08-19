@@ -16,6 +16,7 @@
 
 static QueueHandle_t sensor_queue;
 SemaphoreHandle_t time_mutex = NULL;
+RingbufHandle_t error_buf = NULL;
 
 static QueueHandle_t button_queue = NULL;
 
@@ -42,6 +43,8 @@ void app_main(void)
     sensor_queue = xQueueCreate(5, sizeof(sensors_data_t *));
     button_queue = xQueueCreate(10, sizeof(uint32_t));
 
+    error_buf = xRingbufferCreate(4096, RINGBUF_TYPE_NOSPLIT);
+
     gpio_config_t io_conf = {
         .pin_bit_mask = (1ULL << BUTTON_GPIO),
         .mode = GPIO_MODE_INPUT,
@@ -58,13 +61,14 @@ void app_main(void)
     gpio_isr_handler_add(BUTTON_GPIO, gpio_interrupt_handler, (void *)BUTTON_GPIO);
 
     time_mutex = xSemaphoreCreateMutex();
+    xTaskCreate(cd_write_err_task, "write sensor errors", 4096, NULL, 2, NULL);
     ESP_LOGW("CrTaskTime", "Creating task for time");
-    xTaskCreate(get_time_task, "update time", 4096, NULL, 6, NULL);
+    xTaskCreate(get_time_task, "update time", 4096, NULL, 2, NULL);
     ESP_LOGW("CrTaskTime", "Done");
     ESP_LOGW("CrTaskSensor", "Creating task for sensor");
-    xTaskCreate(read_sensors_task, "sensors", 4096, &sensor_queue, 6, NULL);
+    xTaskCreate(read_sensors_task, "sensors", 4096, &sensor_queue, 2, NULL);
     ESP_LOGW("CrTaskSensor", "Done");
     ESP_LOGW("CrTaskCD", "Creating task for cd");
-    xTaskCreate(cd_write_task, "cd write", 4096, &sensor_queue, 5, NULL);
+    xTaskCreate(cd_write_task, "cd write", 4096, &sensor_queue, 1, NULL);
     ESP_LOGW("CrTaskCD", "Done");
 }

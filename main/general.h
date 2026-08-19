@@ -3,6 +3,7 @@
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "freertos/ringbuf.h"
 
 #define BUF    64
 
@@ -21,5 +22,6 @@ typedef struct {
 
 extern volatile int stop_writing;
 extern SemaphoreHandle_t time_mutex;
+extern RingbufHandle_t error_buf;
 
 #endif

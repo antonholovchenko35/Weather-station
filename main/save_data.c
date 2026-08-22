@@ -60,7 +60,7 @@ esp_err_t cd_init(gpio_num_t cs){
 
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
 
-    spi_init(host.slot, SDSPI_DEFAULT_DMA, GPIO_NUM_13, GPIO_NUM_12, GPIO_NUM_14);
+    spi_init(host.slot, SDSPI_DEFAULT_DMA, GPIO_NUM_36, GPIO_NUM_37, GPIO_NUM_3);
 
     sdspi_device_config_t slot_cfg = SDSPI_DEVICE_CONFIG_DEFAULT();
     slot_cfg.gpio_cs = cs;
@@ -71,7 +71,7 @@ esp_err_t cd_init(gpio_num_t cs){
 
 void cd_write(const char *path, sensors_data_t data){
     if (!cd_initied){
-        cd_init(GPIO_NUM_15);
+        cd_init(GPIO_NUM_35);
         cd_initied = 1;
     }
     int is_zero = 0;

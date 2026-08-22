@@ -8,8 +8,8 @@ i2c_bus_handle_t i2c_init(i2c_port_t port, gpio_num_t gpio_sda, gpio_num_t gpio_
     if (i2c == NULL){
         i2c_config_t i2c_cfg = {
             .mode = I2C_MODE_MASTER,
-            .sda_io_num = GPIO_NUM_6,
-            .scl_io_num = GPIO_NUM_7,
+            .sda_io_num = GPIO_NUM_8,
+            .scl_io_num = GPIO_NUM_9,
             .sda_pullup_en = GPIO_PULLUP_DISABLE,
             .scl_pullup_en = GPIO_PULLUP_DISABLE,
             .master.clk_speed = 400000

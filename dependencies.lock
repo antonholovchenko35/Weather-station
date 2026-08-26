@@ -1,4 +1,26 @@
 dependencies:
+  esp-idf-lib/ds1302:
+    component_hash: 7a9f8c8f970affd060b980080cde6c95bbdd3b78069361f5c441fad19ce3cfe0
+    dependencies:
+    - name: esp-idf-lib/esp_idf_lib_helpers
+      registry_url: https://components.espressif.com
+      require: private
+      version: '*'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    targets:
+    - esp32
+    - esp32c2
+    - esp32c3
+    - esp32c5
+    - esp32c6
+    - esp32c61
+    - esp32h2
+    - esp32p4
+    - esp32s2
+    - esp32s3
+    version: 1.2.0
   esp-idf-lib/ds18x20:
     component_hash: b907d03835d6b2ea3521bb04d54547e1f1d6d16e19c1096df8cd0ba7b8b56c7f
     dependencies:
@@ -112,10 +134,11 @@ dependencies:
       type: idf
     version: 6.0.2
 direct_dependencies:
+- esp-idf-lib/ds1302
 - esp-idf-lib/ds18x20
 - espressif/bme280
 - espressif/i2c_bus
 - idf
-manifest_hash: 900f2e7aee990ad4aa75b770d50dfb274c150b87e6d60e31342c98089f6741d3
+manifest_hash: 395b08dc49f3639e2dc7f94251ece1a14c94d86db376acac62fa20671525fda0
 target: esp32s3
 version: 3.0.0

@@ -72,6 +72,6 @@ static void send_err(ErrCodes_t code){
 
 static float ds18b20_read(){
     float temp = 0;
-    ds18b20_measure_and_read(GPIO_NUM_18, DS18X20_ANY, &temp);
+    ds18b20_measure_and_read(GPIO_NUM_10, DS18X20_ANY, &temp);
     return temp;
 }

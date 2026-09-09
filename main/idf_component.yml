@@ -18,3 +18,5 @@ dependencies:
   esp-idf-lib/ds18x20: '*'
   espressif/i2c_bus: '*'
   esp-idf-lib/ds1302: ^1.1.7
+  lvgl/lvgl: ^9.5.0
+  espressif/esp_lvgl_port: ^2.9.0

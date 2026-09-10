@@ -73,6 +73,7 @@ void ui_Screen3_screen_init(void)
 {
     ui_Screen3 = lv_obj_create(NULL);
     lv_obj_remove_flag(ui_Screen3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_add_event_cb(ui_Screen3, scr_unloaded_delete_cb, LV_EVENT_SCREEN_UNLOADED, ui_Screen3_screen_destroy);
     lv_obj_set_style_bg_color(ui_Screen3, lv_color_hex(0x0E1116), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Screen3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 

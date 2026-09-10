@@ -115,6 +115,30 @@ dependencies:
       registry_url: https://components.espressif.com
       type: service
     version: 0.5.3
+  espressif/esp_lcd_touch:
+    component_hash: 3f85a7d95af876f1a6ecca8eb90a81614890d0f03a038390804e5a77e2caf862
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.4.2'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.2.1
+  espressif/esp_lcd_touch_gt911:
+    component_hash: 737bdf29e0823eacf041381e81db2aaf5d378f3b5417df7f415f83319e3e790b
+    dependencies:
+    - name: espressif/esp_lcd_touch
+      registry_url: https://components.espressif.com
+      require: public
+      version: ^1.2.0
+    - name: idf
+      require: private
+      version: '>=5.2'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.2.1
   espressif/esp_lvgl_port:
     component_hash: d3c020b45c3dfc0d1706a83b63a1c34a6eb444a6e935f9afff79f92b7b94dcef
     dependencies:
@@ -158,10 +182,11 @@ direct_dependencies:
 - esp-idf-lib/ds1302
 - esp-idf-lib/ds18x20
 - espressif/bme280
+- espressif/esp_lcd_touch_gt911
 - espressif/esp_lvgl_port
 - espressif/i2c_bus
 - idf
 - lvgl/lvgl
-manifest_hash: 7d2f1ab2178e42cc6992789aef2ae08b66f8fc14dfaab86d53533cd0cdf8fdc0
+manifest_hash: bf7a9c54671239b795efb9cfa66806feba7cbcfaa36fcf9685c9ec23ba336fd1
 target: esp32s3
 version: 3.0.0

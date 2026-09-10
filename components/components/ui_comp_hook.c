@@ -3,8 +3,3 @@
 // LVGL version: 9.5
 // Project name: MeteoStation
 
-#include "../ui.h"
-
-void ui_comp_Data_cards_create_hook(lv_obj_t * comp)
-{
-}

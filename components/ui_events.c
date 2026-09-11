@@ -4,25 +4,28 @@
 // Project name: MeteoStation
 
 #include "ui.h"
+#include "../main/ui_bridge.h"
+#include "../main/save_data.h"
 
 void show_day_history(lv_event_t * e)
 {
-	// Your code here
+	show_history(DAY_HISTORY);
 }
 
 void show_week_history(lv_event_t * e)
 {
-	// Your code here
+	show_history(WEEK_HISTORY);
 }
 
 void show_month_history(lv_event_t * e)
 {
-	// Your code here
+	show_history(MONTH_HISTORY);
 }
 
 void eject_sd_card(lv_event_t * e)
 {
-	// Your code here
+	if (sd_deinit() == ESP_OK)
+		confirm_deinit_success();
 }
 
 void change_display_brightness(lv_event_t * e)
@@ -32,10 +35,10 @@ void change_display_brightness(lv_event_t * e)
 
 void change_log_interval(lv_event_t * e)
 {
-	// Your code here
+	set_log_interval();
 }
 
 void change_date_time(lv_event_t * e)
 {
-	// Your code here
+	set_date_time();
 }

@@ -14,9 +14,18 @@ typedef enum {
     NUM_PARAM
 } bme280_data;
 
+typedef enum {
+    ERR_CREATE_BME280,
+    ERR_INIT_BME280,
+    ERR_READ_HUM_BME280,
+    ERR_READ_PRES_BME280
+} ErrCodes_t;
+
 typedef struct {
     float temp;
     float hum;
+    bool bme280_valid;
+    ErrCodes_t bme280_err_code;
     float pres;
 } sensors_data_t;
 

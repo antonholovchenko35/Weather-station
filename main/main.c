@@ -45,6 +45,6 @@ void app_main(void)
     xTaskCreate(read_sensors_task, "sensors", 4096, &sensor_queue, 2, NULL);
     ESP_LOGW("CrTaskSensor", "Done");
     ESP_LOGW("CrTaskCD", "Creating task for cd");
-    xTaskCreate(cd_write_task, "cd write", 4096, &sensor_queue, 1, NULL);
+    xTaskCreate(sd_write_task, "cd write", 4096, &sensor_queue, 1, NULL);
     ESP_LOGW("CrTaskCD", "Done");*/
 }

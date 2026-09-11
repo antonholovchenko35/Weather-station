@@ -13,49 +13,51 @@
 #include "freertos/semphr.h"
 #include "esp_log.h"
 
+#include "settings.h"
+#include "ui_bridge.h"
+
 #define GPIO_CD_CS  GPIO_NUM_35
 
-static volatile int cd_initied = 0;
+bool sd_mounted = false;
+
+static volatile int sd_initied = 0;
 static sdmmc_card_t *card;
 static char time_buf_internal[BUF] = {'\0'};
-static int abcd = 0;
 
-void cd_write_task(void *arg){
+void sd_write_task(void *arg){
     QueueHandle_t queue = *((QueueHandle_t *)arg);
     sensors_data_t *data_to_write;
     for (; ;){
-        if (xQueueReceive(queue, &data_to_write, pdMS_TO_TICKS(300))){
-            ESP_LOGW("CD", "Writing was started");
-            xSemaphoreTake(time_mutex, pdMS_TO_TICKS(300));
-            memcpy(time_buf_internal, time_buf, BUF);
-            xSemaphoreGive(time_mutex);
-            cd_write("/sdcard/weather_data.csv", *data_to_write);
-            ESP_LOGW("CD", "Writing done");
-            abcd++;
+        if (sd_init(GPIO_CD_CS) == ESP_OK){
+            if (xQueueReceive(queue, &data_to_write, portMAX_DELAY) && card != NULL){
+                ESP_LOGW("CD", "Writing was started");
+                xSemaphoreTake(time_mutex, portMAX_DELAY);
+                memcpy(time_buf_internal, time_buf, BUF);
+                xSemaphoreGive(time_mutex);
+
+                char text[128];
+                if (data_to_write->bme280_valid){
+                    snprintf(text, sizeof(text) + sizeof(time_buf_internal), "%s,%f,%f,%f",
+                        time_buf_internal, data_to_write->temp, data_to_write->hum, data_to_write->pres);
+                    sd_write("/sdcard/weather_data.csv", text, SENSOR_DATA);
+                } else{
+                    snprintf(text, sizeof(text) + sizeof(time_buf_internal), "%s\tERR: %d; ",
+                        time_buf_internal, data_to_write->bme280_err_code);
+                    
+                    sd_write("/sdcard/sensor_err.log", text, ERROR_DATA);
+                }
+                ESP_LOGW("CD", "Writing done");
+            }
+        } else{
+            vTaskDelay(pdMS_TO_TICKS(1000));
         }
     }
 }
 
-void cd_write_err_task(void *arg){
-    for (; ;){
-        size_t item_size;
-        char *item = (char *)xRingbufferReceive(error_buf, &item_size, pdMS_TO_TICKS(50));
-        if (item != NULL){
-            if (!cd_initied){
-                cd_init(GPIO_CD_CS);
-                cd_initied = 1;
-            }
+esp_err_t sd_init(gpio_num_t cs){
+    if (sd_mounted == true && sd_initied == 1)
+        return ESP_OK;
 
-            FILE *f = fopen("/sdcard/sensor_err.log", "a");
-            fprintf(f, "%s; \n", item);
-            fclose(f);
-            vRingbufferReturnItem(error_buf, (void *)item);
-        } else
-            vTaskDelay(pdMS_TO_TICKS(60000));
-    }
-}
-
-esp_err_t cd_init(gpio_num_t cs){
     esp_vfs_fat_mount_config_t mount_cfg = {
         .format_if_mount_failed = true,
         .max_files = 2
@@ -69,34 +71,39 @@ esp_err_t cd_init(gpio_num_t cs){
     slot_cfg.gpio_cs = cs;
     slot_cfg.host_id = host.slot;
 
-    return esp_vfs_fat_sdspi_mount("/sdcard", &host, &slot_cfg, &mount_cfg, &card);
+    esp_err_t ret = esp_vfs_fat_sdspi_mount("/sdcard", &host, &slot_cfg, &mount_cfg, &card);
+
+    if (ret == ESP_OK){
+        sd_mounted = true;
+        sd_initied = 1;
+        confirm_init_success();
+    } else {
+        sd_mounted = false;
+        sd_initied = 0;
+    }
+
+    return ret;
 }
 
-void cd_write(const char *path, sensors_data_t data){
-    if (!cd_initied){
-        cd_init(GPIO_CD_CS);
-        cd_initied = 1;
-    }
-    int is_zero = 0;
-    for (size_t i = 0; i < NUM_PARAM; ++i){
-        if (data.temp == 0 && data.hum == 0 && data.pres == 0)
-            is_zero = 1;
-        else
-            is_zero = 0;
-    }
-    if (is_zero){
-        ESP_LOGW("CD", "Zero was returned");
-        return;
-    }
+void sd_write(const char *path, const char *data, data_write_t data_type){
     FILE *f = fopen(path, "a");
-    fseek(f, 0, SEEK_END);
-    long position = ftell(f);
-    if (position == 0)
-        fprintf(f, "TIME,TEMP,HUM,PRES\n");
-    fprintf(f, "%s,%f,%f,%f\n", time_buf_internal, data.temp, data.hum, data.pres);
+
+    if (data_type == SENSOR_DATA){
+        fseek(f, 0, SEEK_END);
+        long position = ftell(f);
+        if (position == 0)
+            fprintf(f, "TIME,TEMP,HUM,PRES\n");
+        fprintf(f, "%s\n", data);
+    } else
+        fprintf(f, "%s; \n", data);
+    
     fclose(f);
 }
 
-esp_err_t cd_deinit(void){
-    return esp_vfs_fat_sdcard_unmount("/sdcard", card);
+esp_err_t sd_deinit(void){
+    esp_err_t ret = esp_vfs_fat_sdcard_unmount("/sdcard", card);
+    card = NULL;
+    sd_mounted = false;
+    sd_initied = 0;
+    return ret;
 }

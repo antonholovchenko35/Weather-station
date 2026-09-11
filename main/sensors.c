@@ -13,13 +13,6 @@
 static bme280_handle_t bme280 = NULL;
 static i2c_bus_handle_t i2c_bme280 = NULL;
 
-typedef enum {
-    ERR_CREATE_BME280,
-    ERR_INIT_BME280,
-    ERR_READ_HUM_BME280,
-    ERR_READ_PRES_BME280
-} ErrCodes_t;
-
 static sensors_data_t bme280_read();
 static float ds18b20_read();
 void read_sensors_task(void *arg){

@@ -23,6 +23,7 @@ typedef enum {
 
 typedef struct {
     float temp;
+    bool ds18b20_valid;
     float hum;
     bool bme280_valid;
     ErrCodes_t bme280_err_code;

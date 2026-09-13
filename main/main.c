@@ -1,11 +1,13 @@
 #include <stdint.h>
-#include "../components/ui.h"
+#include "ui/ui.h"
 #include "display_init.h"
 #include "esp_lvgl_port.h"
+#include "driver/gpio.h"
+#include "save_data.h"
 /*
 #include "general.h"
 #include "esp_log.h"
-#include "driver/gpio.h"
+
 #include "save_data.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"

@@ -1,8 +1,10 @@
-file(GLOB_RECURSE UI_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/*.c)
-
-idf_component_register(
-    SRCS ${UI_SOURCES}
-    INCLUDE_DIRS "." "screens" "components"
-    PRIV_INCLUDE_DIRS "../../main"
-    REQUIRES lvgl__lvgl
-)
+idf_component_register(SRCS "components/ui_comp_data_cards.c"
+                            "components/ui_comp.c"
+                            "components/ui_comp_hook.c"
+                            "screens/ui_Screen1.c"
+                            "screens/ui_Screen2.c"
+                            "screens/ui_Screen3.c"
+                            "ui.c"
+                            "ui_helpers.c"
+                       INCLUDE_DIRS "."
+                       REQUIRES lvgl)

@@ -12,6 +12,7 @@
 #include "save_data/save_data.h"
 #include "ui_bridge/display_init.h"
 #include "ui_bridge/ui_bridge.h"
+#include "io_expander/io_expander.h"
 #include "esp_lvgl_port.h"
 #include "ui.h"
 
@@ -20,6 +21,8 @@ void app_main(void)
     ESP_ERROR_CHECK(bus_i2c_init());
     ESP_ERROR_CHECK(bus_spi_init());
 
+    ESP_ERROR_CHECK(tca9555_init());
+    
     lv_disp_t *disp = display_init();
     touch_init(disp);
 

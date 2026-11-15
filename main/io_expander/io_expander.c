@@ -36,3 +36,15 @@ esp_err_t tca9555_init(){
         s_tca9555_handle = NULL;
         return ret;
 }
+
+bool tca9555_lock(uint32_t timeout_ms){
+    if (s_tca9555_handle == NULL)
+        return false;
+    
+    return xSemaphoreTake(s_tca9555_handle, pdMS_TO_TICKS(timeout_ms));
+}
+
+bool tca9555_unlock(void){
+    if (s_tca9555_handle != NULL)
+        xSemaphoreGive(s_tca9555_handle);
+}

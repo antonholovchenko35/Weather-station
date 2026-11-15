@@ -17,14 +17,16 @@ extern "C"{
 
 #define I2C_ADDR_TCA9555    0x0000020UL
 #define TCA_GPIO(n)         ((gpio_num_t)(GPIO_NUM_MAX + (n)))
+#define TOUCH_PIN_RST       TCA_GPIO(0)     /* TCA9555 P00 */
+#define TOUCH_PIN_INT       GPIO_NUM_14
 
-#define SPI_GPIO_MOSI       GPIO_NUM_46
-#define SPI_GPIO_MISO       GPIO_NUM_43
-#define SPI_GPIO_SCLK       GPIO_NUM_45
+#define SPI_GPIO_MOSI       GPIO_NUM_11
+#define SPI_GPIO_MISO       GPIO_NUM_13
+#define SPI_GPIO_SCLK       GPIO_NUM_12
 
-#define SD_GPIO_CS          GPIO_NUM_0
+#define SD_GPIO_CS          GPIO_NUM_10
 
-#define DS18B20_PIN         GPIO_NUM_10
+#define DS18B20_PIN         GPIO_NUM_15
 
 #define LCD_PIN_DE          GPIO_NUM_4
 #define LCD_PIN_VSYNC       GPIO_NUM_5
@@ -41,18 +43,15 @@ extern "C"{
 #define LCD_PIN_G4          GPIO_NUM_48
 #define LCD_PIN_G3          GPIO_NUM_38
 #define LCD_PIN_G2          GPIO_NUM_39
-#define LCD_PIN_B7          GPIO_NUM_13
-#define LCD_PIN_B6          GPIO_NUM_14
-#define LCD_PIN_B5          GPIO_NUM_15
+#define LCD_PIN_B7          GPIO_NUM_45
+#define LCD_PIN_B6          GPIO_NUM_46
+#define LCD_PIN_B5          GPIO_NUM_0
 #define LCD_PIN_B4          GPIO_NUM_16
 #define LCD_PIN_B3          GPIO_NUM_17
 
 #define LCD_HRES            800
 #define LCD_VRES            480
 #define LCD_PCLK            16000000UL
-
-#define TOUCH_PIN_RST       GPIO_NUM_12
-#define TOUCH_PIN_INT       GPIO_NUM_11
 
 #ifdef __cplusplus
 }

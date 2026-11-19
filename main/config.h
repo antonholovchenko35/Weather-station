@@ -18,6 +18,8 @@ extern "C"{
 #define I2C_ADDR_TCA9555    0x0000020UL
 #define TCA_GPIO(n)         ((gpio_num_t)(GPIO_NUM_MAX + (n)))
 #define TOUCH_PIN_RST       TCA_GPIO(0)     /* TCA9555 P00 */
+#define LCD_DISP            TCA_GPIO(1)     /* TCA9555 P01 */
+
 #define TOUCH_PIN_INT       GPIO_NUM_14
 
 #define SPI_GPIO_MOSI       GPIO_NUM_11

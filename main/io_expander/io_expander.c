@@ -23,6 +23,9 @@ esp_err_t tca9555_init(){
     s_tca9555_mutex = xSemaphoreCreateMutex();
     ESP_GOTO_ON_FALSE(s_tca9555_mutex != NULL, ESP_ERR_NO_MEM, err, TAG, "Failed to create TCA mutex");
     
+    ESP_GOTO_ON_ERROR(gpio_set_direction(LCD_DISP, GPIO_MODE_OUTPUT), err, TAG, "Failed to configure disp pin");
+    ESP_GOTO_ON_ERROR(gpio_set_level(LCD_DISP, 0), err, TAG, "Failed to turn off backlight");
+
     return ret;
 
     err:
@@ -37,14 +40,27 @@ esp_err_t tca9555_init(){
         return ret;
 }
 
+esp_err_t tca9555_set_backlight(bool on){
+    ESP_RETURN_ON_FALSE(s_tca9555_handle != NULL, ESP_ERR_INVALID_STATE, TAG, "IO expander not initialized");
+    ESP_RETURN_ON_FALSE(xSemaphoreTake(s_tca9555_mutex, pdMS_TO_TICKS(100)), ESP_ERR_TIMEOUT, TAG, "Cannot take TCA9555 mutex");
+
+    esp_err_t ret = gpio_set_level(LCD_DISP, on);
+
+    xSemaphoreGive(s_tca9555_mutex);
+
+    return ret;
+}
+
 bool tca9555_lock(uint32_t timeout_ms){
     if (s_tca9555_handle == NULL)
         return false;
     
-    return xSemaphoreTake(s_tca9555_handle, pdMS_TO_TICKS(timeout_ms));
+    return xSemaphoreTake(s_tca9555_mutex, pdMS_TO_TICKS(timeout_ms));
 }
 
 bool tca9555_unlock(void){
     if (s_tca9555_handle != NULL)
-        xSemaphoreGive(s_tca9555_handle);
+        return xSemaphoreGive(s_tca9555_mutex);
+
+    return false;
 }

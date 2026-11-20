@@ -15,7 +15,7 @@ extern "C"{
 #define I2C_GPIO_SCL        GPIO_NUM_9
 #define I2C_CLK_SPEED_HZ    100000UL
 
-#define I2C_ADDR_TCA9555    0x0000020UL
+#define I2C_ADDR_TCA9555    0x20
 #define TCA_GPIO(n)         ((gpio_num_t)(GPIO_NUM_MAX + (n)))
 #define TOUCH_PIN_RST       TCA_GPIO(0)     /* TCA9555 P00 */
 #define LCD_DISP            TCA_GPIO(1)     /* TCA9555 P01 */

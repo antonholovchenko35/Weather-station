@@ -36,4 +36,6 @@ void app_main(void)
     ESP_ERROR_CHECK(ui_bridge_task_create());
     ESP_ERROR_CHECK(read_sensors_task_create());
     ESP_ERROR_CHECK(save_data_task_create());
+
+    ESP_ERROR_CHECK(tca9555_set_backlight(true));
 }

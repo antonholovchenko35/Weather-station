@@ -4,6 +4,7 @@
 #include "ui_bridge.h"
 #include "ui.h"
 #include "data_bus/data_bus.h"
+#include "clock/datetime.h"
 
 #include "esp_lvgl_port.h"
 #include "freertos/FreeRTOS.h"
@@ -11,13 +12,15 @@
 #include "esp_log.h"
 #include "esp_check.h"
 
+#define UI_LOOP_PERIOD_MS   200
+
 static const char *TAG = "UI bridge";
 
 // all update functions must be called with the LVGL lock held
 // valid == false: "--" is shown instead of value
 
 // room temperature (BME280), °C
-static void ui_bridge_update_temp_in(float temp, bool valid){
+static void update_temp_in(float temp, bool valid){
     if (valid)
         lv_label_set_text_fmt(ui_temperature_in, "%.1f", temp);
     else
@@ -25,7 +28,7 @@ static void ui_bridge_update_temp_in(float temp, bool valid){
 }
 
 // outdoor temperature (DS18B20), °C
-static void ui_bridge_update_temp_out(float temp, bool valid){
+static void update_temp_out(float temp, bool valid){
     if (valid)
         lv_label_set_text_fmt(ui_temperature_out, "%.1f", temp);
     else
@@ -33,7 +36,7 @@ static void ui_bridge_update_temp_out(float temp, bool valid){
 }
 
 // room humidity (BME280), %
-static void ui_bridge_update_humidity(float hum, bool valid){
+static void update_humidity(float hum, bool valid){
     if (valid)
         lv_label_set_text_fmt(ui_hum_text, "%2d", (int)roundf(hum));
     else
@@ -41,27 +44,54 @@ static void ui_bridge_update_humidity(float hum, bool valid){
 }
 
 // atmospheric pressure (BME280), hPa
-static void ui_bridge_update_pressure(float press, bool valid){
+static void update_pressure(float press, bool valid){
     if (valid)
         lv_label_set_text_fmt(ui_press_text, "%3d", (int)roundf(press));
     else
         lv_label_set_text(ui_press_text, "---");
 }
 
+static void update_sensor_data(const data_sensors_t data){
+    update_temp_in(data.bme280_temp, data.bme280_valid);
+    update_temp_out(data.ds18b20_temp, data.ds18b20_valid);
+    update_humidity(data.bme280_hum, data.bme280_valid);
+    update_pressure(data.bme280_press, data.bme280_valid);
+}
+
+static void update_time(const time_struct_t *t, bool valid){
+    if (valid){
+        lv_label_set_text_fmt(ui_Time, "%02u:%02u", t->tm_hour, t->tm_min);
+        lv_label_set_text_fmt(ui_Date, "%02u.%02u.%04u", t->tm_mday, t->tm_mon, t->tm_year);
+        lv_label_set_text_fmt(ui_Time_and_date_val, "%02u:%02u %02u.%02u.%04u",
+                              t->tm_hour, t->tm_min, t->tm_mday, t->tm_mon, t->tm_year);
+    } else {
+        lv_label_set_text(ui_Time, "--:--");
+        lv_label_set_text(ui_Date, "--.--.----");
+        lv_label_set_text(ui_Time_and_date_val, "--:-- --.--.----");
+    }
+}
+
 static void ui_bridge_task(void *arg){
     data_sensors_t data;
+    time_struct_t ds3231_time;
+    esp_err_t ds3231_valid;
+
+    TickType_t last_wake = xTaskGetTickCount();
 
     for (; ;){
-        if (receive_queue_ui(&data) == pdTRUE){
-            lvgl_port_lock(0);
+        ds3231_valid = get_time(&ds3231_time);
+        if (ds3231_valid != ESP_OK)
+            ESP_LOGW(TAG, "DS3231 read failed: %s", esp_err_to_name(ds3231_valid));
 
-            ui_bridge_update_temp_in(data.bme280_temp, data.bme280_valid);
-            ui_bridge_update_temp_out(data.ds18b20_temp, data.ds18b20_valid);
-            ui_bridge_update_humidity(data.bme280_hum, data.bme280_valid);
-            ui_bridge_update_pressure(data.bme280_press, data.bme280_valid);
+        lvgl_port_lock(0);
+        if (receive_queue_ui(&data) == pdTRUE)
+            update_sensor_data(data);
+        
+        update_time(&ds3231_time, (ds3231_valid == ESP_OK) ? true : false);
 
-            lvgl_port_unlock();
-        }
+        lvgl_port_unlock();
+
+        xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(UI_LOOP_PERIOD_MS));
     }
 }
 

@@ -1,6 +1,6 @@
 dependencies:
   antonholovchenko35/ds3231:
-    component_hash: 85ba15c13edde89847942526a0ef6fee6e31ec68b76c59c6b8c427bc9c67610d
+    component_hash: db7e695ff5611e17f7900783dc318e33b47f1b54773699b8f38ae65bca1dbe7e
     dependencies:
     - name: idf
       require: private
@@ -8,7 +8,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.5.0
+    version: 0.6.0
   esp-idf-lib/ds18x20:
     component_hash: 90d9384e5257fe2d45a840a15158a3af37a91773caf870c37b63ab693c697158
     dependencies:

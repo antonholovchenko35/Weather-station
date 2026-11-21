@@ -24,7 +24,7 @@ static const char *TAG = "SD";
 TODO: make queue reading correct. It after initing in the read task not flushing into sd
 */
 
-bool cd_initied;
+bool sd_initied;
 static uint8_t s_sd_invalid_count = 0;
 
 static sdmmc_card_t *s_card;
@@ -87,17 +87,17 @@ static void save_data_task(void *arg){
             save_ret = save_data_sd(&data);
 
             if (save_ret == ESP_ERR_NOT_FOUND && s_sd_invalid_count >= 5){
-                cd_initied = false;
+                sd_initied = false;
                 sd_demount();
                 if (init_sd() == ESP_OK){
-                    cd_initied = true;
+                    sd_initied = true;
                     s_sd_invalid_count = 0;
                     while (queue_answ != pdFALSE){
                         queue_answ = receive_queue_storage(&data);
                         if (queue_answ == pdTRUE){
                             if (save_data_sd(&data) != ESP_OK){
                                 ESP_LOGE(TAG, "SD don't answer after reiniting");
-                                cd_initied = false;
+                                sd_initied = false;
                                 break;
                             }
                         }
@@ -116,14 +116,14 @@ static void save_data_task(void *arg){
 
 esp_err_t save_data_task_create(void){
     esp_err_t ret;
-    cd_initied = false;
+    sd_initied = false;
 
     ret = init_sd();
     if (ret != ESP_OK){
-        cd_initied = false;
+        sd_initied = false;
         ESP_LOGW(TAG, "SD wasnt initialized: cant mount it");
     } else
-        cd_initied = true;
+        sd_initied = true;
 
     BaseType_t task_check = xTaskCreate(save_data_task, "Save_Task", 4096, NULL, 2, NULL);
     ESP_RETURN_ON_FALSE(task_check == pdPASS, ESP_ERR_NO_MEM, TAG, "Failed to create save task");
@@ -137,13 +137,17 @@ esp_err_t sd_demount(void){
     ESP_GOTO_ON_ERROR(esp_vfs_fat_sdcard_unmount(MOUNT_POINT, s_card), err, TAG, "Failed to unmount SD card");
 
     s_card = NULL;
-    cd_initied = false;
+    sd_initied = false;
 
     return ret;
 
     err:
         s_card = NULL;
-        cd_initied = false;
+        sd_initied = false;
 
         return ret;
+}
+
+bool sd_get_status(void){
+    return sd_initied;
 }

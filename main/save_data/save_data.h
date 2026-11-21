@@ -1,6 +1,7 @@
 #pragma once
 
 #include "esp_err.h"
+#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C"{
@@ -8,6 +9,7 @@ extern "C"{
 
 esp_err_t save_data_task_create(void);
 esp_err_t sd_demount(void);
+bool sd_get_status(void);
 
 #ifdef __cplusplus
 }

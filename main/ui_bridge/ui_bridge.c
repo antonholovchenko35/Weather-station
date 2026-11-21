@@ -5,6 +5,7 @@
 #include "ui.h"
 #include "data_bus/data_bus.h"
 #include "clock/datetime.h"
+#include "save_data/save_data.h"
 
 #include "esp_lvgl_port.h"
 #include "freertos/FreeRTOS.h"
@@ -71,6 +72,33 @@ static void update_time(const time_struct_t *t, bool valid){
     }
 }
 
+static void ui_bme280_set_status(const bool valid){
+    const char *text = valid ? LV_SYMBOL_OK : LV_SYMBOL_CLOSE;
+
+    if (strcmp(lv_label_get_text(ui_BME280_status_label), text) != 0){
+        lv_label_set_text(ui_BME280_status_label, valid ? LV_SYMBOL_OK : LV_SYMBOL_CLOSE);
+        lv_obj_set_style_text_color(ui_BME280_status_label, lv_color_hex(valid ? 0x00FF42 : 0xFF3B30), LV_PART_MAIN | LV_STATE_DEFAULT);
+    }
+}
+
+static void ui_ds18b20_set_status(const bool valid){
+    const char *text = valid ? LV_SYMBOL_OK : LV_SYMBOL_CLOSE;
+
+    if (strcmp(lv_label_get_text(ui_DS18B20_status_label), text) != 0){
+        lv_label_set_text(ui_DS18B20_status_label, valid ? LV_SYMBOL_OK : LV_SYMBOL_CLOSE);
+        lv_obj_set_style_text_color(ui_DS18B20_status_label, lv_color_hex(valid ? 0x00FF42 : 0xFF3B30), LV_PART_MAIN | LV_STATE_DEFAULT);
+    }
+}
+
+static void ui_sd_set_status(const bool valid){
+    const char *text = valid ? LV_SYMBOL_OK : LV_SYMBOL_CLOSE;
+
+    if (strcmp(lv_label_get_text(ui_SD_status_label), text) != 0){
+        lv_label_set_text(ui_SD_status_label, valid ? LV_SYMBOL_OK : LV_SYMBOL_CLOSE);
+        lv_obj_set_style_text_color(ui_SD_status_label, lv_color_hex(valid ? 0x00FF42 : 0xFF3B30), LV_PART_MAIN | LV_STATE_DEFAULT);
+    }
+}
+
 static void ui_bridge_task(void *arg){
     data_sensors_t data;
     time_struct_t ds3231_time;
@@ -84,8 +112,14 @@ static void ui_bridge_task(void *arg){
             ESP_LOGW(TAG, "DS3231 read failed: %s", esp_err_to_name(ds3231_valid));
 
         lvgl_port_lock(0);
-        if (receive_queue_ui(&data) == pdTRUE)
+        if (receive_queue_ui(&data) == pdTRUE){
             update_sensor_data(data);
+
+            ui_bme280_set_status(data.bme280_valid);
+            ui_ds18b20_set_status(data.ds18b20_valid);
+        }
+
+        ui_sd_set_status(sd_get_status());
         
         update_time(&ds3231_time, (ds3231_valid == ESP_OK) ? true : false);
 

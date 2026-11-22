@@ -10,6 +10,7 @@ extern "C"{
 esp_err_t save_data_task_create(void);
 esp_err_t sd_demount(void);
 bool sd_get_status(void);
+void sd_req_eject(void);
 
 #ifdef __cplusplus
 }

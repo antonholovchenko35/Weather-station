@@ -4,6 +4,7 @@
 // Project name: SquareLine_Project
 
 #include "ui.h"
+#include "save_data/save_data.h"
 
 void show_day_history(lv_event_t * e)
 {
@@ -25,8 +26,7 @@ void show_month_history(lv_event_t * e)
 
 void eject_sd_card(lv_event_t * e)
 {
-	return;
-	// Your code here
+	sd_req_eject();
 }
 
 void change_display_brightness(lv_event_t * e)

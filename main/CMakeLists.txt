@@ -9,6 +9,7 @@ idf_component_register(SRCS "main.c"
                             "ui_bridge/ui_events.c"
                             "ui_bridge/ui_bridge.c"
                             "ui_bridge/display_init.c"
+                            "ui_bridge/brightness_cntrl.c"
                             "io_expander/io_expander.c"
                     INCLUDE_DIRS "."
                     WHOLE_ARCHIVE)

@@ -12,6 +12,7 @@
 #include "save_data/save_data.h"
 #include "ui_bridge/display_init.h"
 #include "ui_bridge/ui_bridge.h"
+#include "ui_bridge/brightness_cntrl.h"
 #include "io_expander/io_expander.h"
 #include "esp_lvgl_port.h"
 #include "ui.h"
@@ -29,6 +30,8 @@ void app_main(void)
     lvgl_port_lock(0);
     ui_init();
     lvgl_port_unlock();
+
+    ESP_ERROR_CHECK(backlight_init());
     
     ESP_ERROR_CHECK(init_queue());
     ESP_ERROR_CHECK(init_timer());
@@ -38,4 +41,5 @@ void app_main(void)
     ESP_ERROR_CHECK(save_data_task_create());
 
     ESP_ERROR_CHECK(tca9555_set_backlight(true));
+    ESP_ERROR_CHECK(backlight_set_percent(100));
 }

@@ -5,6 +5,7 @@
 
 #include "ui.h"
 #include "save_data/save_data.h"
+#include "brightness_cntrl.h"
 
 void show_day_history(lv_event_t * e)
 {
@@ -31,8 +32,9 @@ void eject_sd_card(lv_event_t * e)
 
 void change_display_brightness(lv_event_t * e)
 {
-	return;
-	// Your code here
+	uint32_t val = lv_slider_get_value(ui_Brightness_slider);
+	
+	backlight_set_percent(val);
 }
 
 void change_log_interval(lv_event_t * e)

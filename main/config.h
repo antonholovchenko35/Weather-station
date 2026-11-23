@@ -54,6 +54,7 @@ extern "C"{
 #define LCD_HRES            800
 #define LCD_VRES            480
 #define LCD_PCLK            16000000UL
+#define LCD_PIN_BL_PWM      GPIO_NUM_3
 
 #ifdef __cplusplus
 }

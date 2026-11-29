@@ -73,7 +73,7 @@ void send_queue_ui(data_sensors_t *data){
 BaseType_t receive_queue_ui(data_sensors_t *data_ptr){
     data_sensors_t data;
 
-    BaseType_t ret = xQueueReceive(s_latest_queue, (void *)&data, portMAX_DELAY);
+    BaseType_t ret = xQueueReceive(s_latest_queue, (void *)&data, 0);
 
     *data_ptr = data;
 

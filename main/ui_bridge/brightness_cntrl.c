@@ -41,7 +41,7 @@ esp_err_t backlight_set_percent(uint32_t val){
     if (val > 100)
         val = 100;
 
-    uint32_t duty = val * 1023 / 100;
+    uint32_t duty = (100 - val) * 1023 / 100;
 
     ESP_RETURN_ON_ERROR(ledc_set_duty(BL_LEDC_MODE, BL_LEDC_CHANNEL, duty), TAG, "Failed to set duty");
     ESP_RETURN_ON_ERROR(ledc_update_duty(BL_LEDC_MODE, BL_LEDC_CHANNEL), TAG, "Failed to update duty");

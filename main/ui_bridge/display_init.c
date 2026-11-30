@@ -49,7 +49,8 @@ lv_disp_t *display_init(void){
         },
         
         .flags.fb_in_psram = true,
-        .num_fbs = 2
+        .num_fbs = 1,
+        .bounce_buffer_size_px = LCD_HRES*10,
     };
     
     ESP_GOTO_ON_ERROR(esp_lcd_new_rgb_panel(&panel_cfg, &panel_handle), err, TAG, "Failed to create RGB panel");
@@ -64,7 +65,7 @@ lv_disp_t *display_init(void){
     lvgl_port_init(&lvgl_cfg);
     lvgl_port_display_cfg_t display_cfg = {
         .panel_handle = panel_handle,
-        .buffer_size = LCD_HRES*LCD_VRES,
+        .buffer_size = LCD_HRES*20,
         .double_buffer = true,
         .hres = LCD_HRES,
         .vres = LCD_VRES,
@@ -76,15 +77,15 @@ lv_disp_t *display_init(void){
             .mirror_y = true
         },
         .flags = {
-            .buff_dma = false,
+            .buff_dma = true,
             .buff_spiram = true,
-            .swap_bytes = false
+            .swap_bytes = true
         }
     };
 
     lvgl_port_display_rgb_cfg_t rgb_display_cfg = {
         .flags = {
-            .bb_mode = false,
+            .bb_mode = true,
             .avoid_tearing = false
         }
     };

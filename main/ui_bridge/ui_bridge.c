@@ -6,6 +6,7 @@
 #include "data_bus/data_bus.h"
 #include "clock/datetime.h"
 #include "save_data/save_data.h"
+#include "settings/settings.h"
 
 #include "esp_lvgl_port.h"
 #include "freertos/FreeRTOS.h"
@@ -129,9 +130,25 @@ static void ui_bridge_task(void *arg){
     }
 }
 
+static void set_log_interval_label(void){
+    lvgl_port_lock(0);
+
+    uint32_t sec = sensors_storage_period_ms / 1000;
+    if (sec < 60)
+        lv_label_set_text_fmt(ui_Log_interval_val, "%ld s", sec);
+    else if (sec >= 60 && sec < 3600)
+        lv_label_set_text_fmt(ui_Log_interval_val, "%ld m", sec / 60);
+    else
+        lv_label_set_text_fmt(ui_Log_interval_val, "%ld h", sec / 3600);
+
+    lvgl_port_unlock();
+}
+
 esp_err_t ui_bridge_task_create(void){
     BaseType_t err = xTaskCreate(ui_bridge_task, "UI_Bridge", 4096, NULL, 2, NULL);
     ESP_RETURN_ON_FALSE(err == pdPASS, ESP_ERR_NO_MEM, TAG, "Failed to create UI bridge task");
+
+    set_log_interval_label();
 
     return ESP_OK;
 }

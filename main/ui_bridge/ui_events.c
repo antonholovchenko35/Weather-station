@@ -5,6 +5,7 @@
 
 #include "ui.h"
 #include "save_data/save_data.h"
+#include "settings/settings.h"
 #include "brightness_cntrl.h"
 
 void show_day_history(lv_event_t * e)
@@ -37,10 +38,32 @@ void change_display_brightness(lv_event_t * e)
 	backlight_set_percent(val);
 }
 
+static const uint32_t s_log_interval_ms[] = {
+    15000,
+    30000,
+    60000,
+    120000,
+    180000,
+    240000,
+    300000,
+    600000,
+    1200000,
+    2400000,
+    3600000
+};
+
 void change_log_interval(lv_event_t * e)
 {
-	return;
-	// Your code here
+	uint32_t indx = lv_roller_get_selected(ui_RollerLogInterval);
+	sensors_storage_period_ms = s_log_interval_ms[indx];
+
+    uint32_t sec = sensors_storage_period_ms / 1000;
+    if (sec < 60)
+        lv_label_set_text_fmt(ui_Log_interval_val, "%ld s", sec);
+    else if (sec >= 60 && sec < 3600)
+        lv_label_set_text_fmt(ui_Log_interval_val, "%ld m", sec / 60);
+    else
+        lv_label_set_text_fmt(ui_Log_interval_val, "%ld h", sec / 3600);
 }
 
 void change_date_time(lv_event_t * e)

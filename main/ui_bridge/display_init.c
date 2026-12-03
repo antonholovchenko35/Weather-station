@@ -30,9 +30,9 @@ lv_disp_t *display_init(void){
         .pclk_gpio_num = LCD_PIN_PCLK,
         .data_width = 16,
         .data_gpio_nums = {
-            LCD_PIN_R7, LCD_PIN_R6, LCD_PIN_R5, LCD_PIN_R4, LCD_PIN_R3,
-            LCD_PIN_G7, LCD_PIN_G6, LCD_PIN_G5, LCD_PIN_G4, LCD_PIN_G3, LCD_PIN_G2,
-            LCD_PIN_B7, LCD_PIN_B6, LCD_PIN_B5, LCD_PIN_B4, LCD_PIN_B3
+            LCD_PIN_B3, LCD_PIN_B4, LCD_PIN_B5, LCD_PIN_B6, LCD_PIN_B7,
+            LCD_PIN_G2, LCD_PIN_G3, LCD_PIN_G4, LCD_PIN_G5, LCD_PIN_G6, LCD_PIN_G7,
+            LCD_PIN_R3, LCD_PIN_R4, LCD_PIN_R5, LCD_PIN_R6, LCD_PIN_R7
         },
         .timings = {
             .h_res = LCD_HRES,
@@ -78,8 +78,8 @@ lv_disp_t *display_init(void){
         },
         .flags = {
             .buff_dma = true,
-            .buff_spiram = true,
-            .swap_bytes = true
+            .buff_spiram = false,
+            .swap_bytes = false
         }
     };
 

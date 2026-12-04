@@ -10,6 +10,7 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include <time.h>
 #include "esp_err.h"
 
 /// @brief Date and time in human-readable format (unlike struct tm)
@@ -51,7 +52,7 @@ esp_err_t init_timer(void);
  */
 esp_err_t get_time(time_struct_t *t);
 
-void set_time(void);
+esp_err_t set_time(time_struct_t *time_to_set);
 
 #ifdef __cplusplus
 }

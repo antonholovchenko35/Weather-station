@@ -101,6 +101,23 @@ esp_err_t get_time(time_struct_t *t){
         return ret;
 }
 
-void set_time(void){
-    return;
+esp_err_t set_time(time_struct_t *time_to_set){
+    struct tm ds3231_time = {
+        .tm_hour = time_to_set->tm_hour,
+        .tm_min = time_to_set->tm_min,
+        .tm_sec = time_to_set->tm_sec,
+
+        .tm_mday = time_to_set->tm_mday,
+        .tm_mon = time_to_set->tm_mon - 1,
+        .tm_year = time_to_set->tm_year - 1900
+    };
+
+    if (xSemaphoreTake(s_time_mutex, pdMS_TO_TICKS(100)) == pdTRUE){
+        ds3231_set_time(ds3231_handle, ds3231_time, DS3231_TIME_FORMAT_24H);
+        xSemaphoreGive(s_time_mutex);
+
+        return ESP_OK;
+    }
+
+    return ESP_FAIL;
 }

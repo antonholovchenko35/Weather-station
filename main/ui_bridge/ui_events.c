@@ -6,6 +6,7 @@
 #include "ui.h"
 #include "save_data/save_data.h"
 #include "settings/settings.h"
+#include "clock/datetime.h"
 #include "brightness_cntrl.h"
 
 void show_day_history(lv_event_t * e)
@@ -68,6 +69,26 @@ void change_log_interval(lv_event_t * e)
 
 void change_date_time(lv_event_t * e)
 {
-	return;
-	// Your code here
+    uint32_t day = lv_roller_get_selected(ui_RollerDay) + 1;
+    uint32_t month = lv_roller_get_selected(ui_RollerMonth) + 1;
+    uint32_t year = lv_roller_get_selected(ui_RollerYear_) + 2026;
+    
+    if (month == 2 && day > 28)
+        day = ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) ? 29 : 28;
+
+    uint32_t hour = lv_roller_get_selected(ui_RollerHour);
+    uint32_t minutes = lv_roller_get_selected(ui_RollerMinute);
+    uint32_t seconds = lv_roller_get_selected(ui_RollerSecond);
+
+    time_struct_t time_to_set = {
+        .tm_year = year,
+        .tm_mon = month,
+        .tm_mday = day,
+
+        .tm_hour = hour,
+        .tm_min = minutes,
+        .tm_sec = seconds
+    };
+
+    set_time(&time_to_set);
 }

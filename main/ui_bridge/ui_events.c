@@ -72,9 +72,15 @@ void change_date_time(lv_event_t * e)
     uint32_t day = lv_roller_get_selected(ui_RollerDay) + 1;
     uint32_t month = lv_roller_get_selected(ui_RollerMonth) + 1;
     uint32_t year = lv_roller_get_selected(ui_RollerYear_) + 2026;
-    
+
+    static const uint8_t days_in_month[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+
     if (month == 2 && day > 28)
         day = ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) ? 29 : 28;
+    else {
+        if (day > days_in_month[month - 1])
+            day = days_in_month[month - 1];
+    }
 
     uint32_t hour = lv_roller_get_selected(ui_RollerHour);
     uint32_t minutes = lv_roller_get_selected(ui_RollerMinute);

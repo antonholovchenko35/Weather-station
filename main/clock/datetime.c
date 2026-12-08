@@ -1,3 +1,6 @@
+#include "time.h"
+#include "sys/time.h"
+
 #include "datetime.h"
 #include "ds3231.h"
 #include "periph_buses/periph_buses.h"
@@ -6,6 +9,8 @@
 #include "freertos/semphr.h"
 #include "esp_log.h"
 #include "esp_check.h"
+
+#define RTC_SYNC_PERIOD_MS  60000UL
 
 static const char *TAG = "Date and Time";
 
@@ -16,7 +21,7 @@ static SemaphoreHandle_t s_time_mutex;
 static ds3231_handle_t ds3231_handle;
 
 // timer initialization. Runs from app_main only
-esp_err_t init_timer(void){
+static esp_err_t init_timer(void){
     esp_err_t ret = ESP_OK;
 
     i2c_master_bus_handle_t i2c_bus = get_i2c_handle();
@@ -74,7 +79,7 @@ esp_err_t init_timer(void){
 }
 
 // gets time from ds3231
-esp_err_t get_time(time_struct_t *t){
+static esp_err_t get_time(time_struct_t *t){
     esp_err_t ret = ESP_OK;
     struct tm time_clk;
 
@@ -114,6 +119,15 @@ esp_err_t set_time(time_struct_t *time_to_set){
         .tm_year = time_to_set->tm_year - 1900
     };
 
+    time_t ds3231_t = mktime(&ds3231_time);
+
+    struct timeval tv = {
+        .tv_sec = ds3231_t,
+        .tv_usec = 0
+    };
+
+    settimeofday(&tv, NULL);
+
     if (xSemaphoreTake(s_time_mutex, pdMS_TO_TICKS(100)) == pdTRUE){
         ds3231_set_time(ds3231_handle, &ds3231_time, DS3231_TIME_FORMAT_24H);
         xSemaphoreGive(s_time_mutex);
@@ -122,4 +136,49 @@ esp_err_t set_time(time_struct_t *time_to_set){
     }
 
     return ESP_FAIL;
+}
+
+static void rtc_sync_task(void *arg){
+    struct tm ds3231_time;
+    time_struct_t rtc_time;
+
+    for (; ;){
+        time_t system_t = time(NULL);
+
+        if (get_time(&rtc_time) != ESP_OK){
+            vTaskDelay(pdMS_TO_TICKS(RTC_SYNC_PERIOD_MS));
+            continue;
+        }
+
+        ds3231_time = (struct tm){
+            .tm_year = rtc_time.tm_year - 1900,
+            .tm_mon = rtc_time.tm_mon - 1,
+            .tm_mday = rtc_time.tm_mday,
+            .tm_hour = rtc_time.tm_hour,
+            .tm_min = rtc_time.tm_min,
+            .tm_sec = rtc_time.tm_sec
+        };
+        
+        time_t ds3231_t = mktime(&ds3231_time);
+
+        if (ds3231_t - system_t >= 2 || system_t - ds3231_t >= 2){
+            struct timeval tv = {
+                .tv_sec = ds3231_t,
+                .tv_usec = 0
+            };
+
+            settimeofday(&tv, NULL);
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(RTC_SYNC_PERIOD_MS));
+    }
+}
+
+esp_err_t rtc_sync_task_create(void){
+    init_timer();
+
+    BaseType_t err = xTaskCreate(rtc_sync_task, "SyncTimeTask", 4096, NULL, 1, NULL);
+    ESP_RETURN_ON_FALSE(err == pdPASS, ESP_ERR_NO_MEM, TAG, "Failed to create time sync task");
+
+    return ESP_OK;
 }

@@ -34,7 +34,7 @@ void app_main(void)
     ESP_ERROR_CHECK(backlight_init());
     
     ESP_ERROR_CHECK(init_queue());
-    ESP_ERROR_CHECK(init_timer());
+    ESP_ERROR_CHECK(rtc_sync_task_create());
     
     ESP_ERROR_CHECK(ui_bridge_task_create());
     ESP_ERROR_CHECK(read_sensors_task_create());

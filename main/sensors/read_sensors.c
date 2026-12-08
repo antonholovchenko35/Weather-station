@@ -149,7 +149,18 @@ static void read_sensors_task(void *arg){
 
         read_ds18b20();
 
-        get_time(&s_data.time_read);
+        time_t now = time(NULL);
+        struct tm now_tm;
+        localtime_r(&now, &now_tm);
+
+        s_data.time_read = (time_struct_t){
+            .tm_year = now_tm.tm_year + 1900,
+            .tm_mon = now_tm.tm_mon + 1,
+            .tm_mday = now_tm.tm_mday,
+            .tm_hour = now_tm.tm_hour,
+            .tm_min = now_tm.tm_min,
+            .tm_sec = now_tm.tm_sec
+        };
 
         if (ticks_task - ticks_task_storage >= pdMS_TO_TICKS(sensors_storage_period_ms)){
             send_queue_storage(&s_data);

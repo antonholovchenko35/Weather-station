@@ -108,9 +108,19 @@ static void ui_bridge_task(void *arg){
     TickType_t last_wake = xTaskGetTickCount();
 
     for (; ;){
-        ds3231_valid = get_time(&ds3231_time);
-        if (ds3231_valid != ESP_OK)
-            ESP_LOGW(TAG, "DS3231 read failed: %s", esp_err_to_name(ds3231_valid));
+        time_t now = time(NULL);
+        struct tm now_tm;
+        localtime_r(&now, &now_tm);
+
+        ds3231_time = (time_struct_t){
+            .tm_year = now_tm.tm_year + 1900,
+            .tm_mon = now_tm.tm_mon + 1,
+            .tm_mday = now_tm.tm_mday,
+            .tm_hour = now_tm.tm_hour,
+            .tm_min = now_tm.tm_min,
+            .tm_sec = now_tm.tm_sec
+        };
+        ds3231_valid = (ds3231_time.tm_year >= 2000) ? ESP_OK : ESP_ERR_INVALID_STATE;
 
         lvgl_port_lock(0);
         if (receive_queue_ui(&data) == pdTRUE){

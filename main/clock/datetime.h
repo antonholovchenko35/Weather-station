@@ -23,36 +23,9 @@ typedef struct {
     uint8_t tm_sec;   ///< current second
 } time_struct_t;
 
-/**
- * @brief Initialization of DS3231 RTC module
- * 
- * Checks is DS3231 is running. If not - writes initial time to module
- * and runns it
- * 
- * @warning If on one of the stages of the RTC initialization
- *          will be unsuccessfull program will aborted 
- * @return ESP_OK           success
- * @return ESP_ERR_NO_MEM   not enough memory for creating time mutex
- */
-esp_err_t init_timer(void);
-
-/**
- * @brief Reaad current date and time from the DS3231 RTC
- * 
- * Thread-safe: access to the RTC with a mutex.
- * so it can be called from several tasks.
- * 
- * @param[out] t Where to store the results. Must not be NULL.
- *               Year is full (eg. 2026), month is 1..12.
- *               Left unchanged on error.
- * 
- * @return ESP_OK               success
- * @return ESP_ERR_TIMEOUT      mutex is held out by another task for too long
- * @return ESP_FAIL             communication with DS3231 failed
- */
-esp_err_t get_time(time_struct_t *t);
-
 esp_err_t set_time(time_struct_t *time_to_set);
+
+esp_err_t rtc_sync_task_create(void);
 
 #ifdef __cplusplus
 }

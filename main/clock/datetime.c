@@ -22,7 +22,9 @@ esp_err_t init_timer(void){
     i2c_master_bus_handle_t i2c_bus = get_i2c_handle();
     ESP_RETURN_ON_FALSE(i2c_bus != NULL, ESP_ERR_INVALID_STATE, TAG, "I2C bus is not initialized");
 
-    ESP_RETURN_ON_ERROR(ds3231_create(i2c_bus, &ds3231_handle), TAG, "Failed to create DS3231 handle");
+    ds3231_config_t cfg = DS3231_DEFAULT_CONFIG();
+
+    ESP_RETURN_ON_ERROR(ds3231_create(i2c_bus, &cfg, &ds3231_handle), TAG, "Failed to create DS3231 handle");
 
     s_time_mutex = xSemaphoreCreateMutex();
     ESP_GOTO_ON_FALSE(s_time_mutex != NULL, ESP_ERR_NO_MEM, err, TAG, "Failed to create time mutex");
@@ -53,7 +55,7 @@ esp_err_t init_timer(void){
             .tm_sec = 0
         };
 
-        ESP_GOTO_ON_ERROR(ds3231_set_time(ds3231_handle, rtc_time, DS3231_TIME_FORMAT_24H), err,
+        ESP_GOTO_ON_ERROR(ds3231_set_time(ds3231_handle, &rtc_time, DS3231_TIME_FORMAT_24H), err,
                           TAG, "Failed to set default time");
     }
 
@@ -113,7 +115,7 @@ esp_err_t set_time(time_struct_t *time_to_set){
     };
 
     if (xSemaphoreTake(s_time_mutex, pdMS_TO_TICKS(100)) == pdTRUE){
-        ds3231_set_time(ds3231_handle, ds3231_time, DS3231_TIME_FORMAT_24H);
+        ds3231_set_time(ds3231_handle, &ds3231_time, DS3231_TIME_FORMAT_24H);
         xSemaphoreGive(s_time_mutex);
 
         return ESP_OK;

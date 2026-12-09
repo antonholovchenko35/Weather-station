@@ -56,7 +56,7 @@ BaseType_t receive_queue_storage(data_sensors_t *data_ptr){
 BaseType_t peek_queue_storage(data_sensors_t *data_ptr){
     data_sensors_t data;
 
-    BaseType_t ret = xQueuePeek(s_storage_queue, (void *)&data, pdMS_TO_TICKS(300));
+    BaseType_t ret = xQueuePeek(s_storage_queue, (void *)&data, pdMS_TO_TICKS(1000));
 
     *data_ptr = data;
 

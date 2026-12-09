@@ -11,6 +11,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_vfs_fat.h"
+#include "sdmmc_cmd.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_check.h"
@@ -46,7 +47,8 @@ static esp_err_t init_sd(void){
 
     ESP_RETURN_ON_ERROR(esp_vfs_fat_sdspi_mount(MOUNT_POINT, &host, &slot_cfg, &mount_cfg, &s_card),
                         TAG, "Failed to mount SD card");
-
+    
+    s_sd_initied = true;
     return ESP_OK;
 }
 
@@ -57,10 +59,10 @@ static esp_err_t save_data_sd(data_sensors_t *data){
     FILE *f = fopen(MOUNT_POINT"/weather.csv", "a");
     if (f == NULL){
         s_sd_invalid_count++;
+        
         int err = errno;
+        ESP_LOGW(TAG, "fopen failed: %s", strerror(err));
 
-        if ((err == EIO || err == ENODEV || err == ENOENT) && s_sd_invalid_count >= 5)
-            return ESP_ERR_NOT_FOUND;
         return ESP_FAIL;
     }
 
@@ -80,6 +82,23 @@ static esp_err_t save_data_sd(data_sensors_t *data){
     return ESP_OK;
 }
 
+esp_err_t sd_demount(void){
+    esp_err_t ret = ESP_OK;
+
+    ESP_GOTO_ON_ERROR(esp_vfs_fat_sdcard_unmount(MOUNT_POINT, s_card), err, TAG, "Failed to unmount SD card");
+
+    s_card = NULL;
+    s_sd_initied = false;
+
+    return ret;
+
+    err:
+        s_card = NULL;
+        s_sd_initied = false;
+
+        return ret;
+}
+
 static void save_data_task(void *arg){
     data_sensors_t data;
     TickType_t ticks;
@@ -93,36 +112,39 @@ static void save_data_task(void *arg){
             vTaskDelay(pdMS_TO_TICKS(10000));
         }
 
-        queue_answ = peek_queue_storage(&data);
-        if (queue_answ == pdTRUE){
-            save_ret = save_data_sd(&data);
+        if (s_card != NULL){
+            if (sdmmc_get_status(s_card) == ESP_OK){
+                s_sd_invalid_count = 0;
 
-            if (save_ret == ESP_ERR_NOT_FOUND && (s_sd_invalid_count >= 5 || !s_sd_initied)){
-                s_sd_initied = false;
-                if (s_sd_invalid_count >= 5)
-                    sd_demount();
-
-                if (init_sd() == ESP_OK){
-                    s_sd_initied = true;
-                    s_sd_invalid_count = 0;
-                    while (queue_answ != pdFALSE){
-                        queue_answ = receive_queue_storage(&data);
-                        if (queue_answ == pdTRUE){
-                            if (save_data_sd(&data) != ESP_OK){
-                                ESP_LOGE(TAG, "SD don't answer after reiniting");
-                                s_sd_initied = false;
-                                break;
-                            }
-                        }
+                queue_answ = peek_queue_storage(&data);
+                if (queue_answ == pdTRUE){
+                    save_ret = save_data_sd(&data);
+                    if (save_ret == ESP_OK){
+                        receive_queue_storage(&data);
+                    } else{
+                        ESP_LOGW(TAG, "Unable to save data: read/write error");
+                        vTaskDelay(pdMS_TO_TICKS(1000));
                     }
                 }
+            } else {
+                s_sd_invalid_count++;
 
+                if (s_sd_invalid_count < 5){
+                    vTaskDelay(pdMS_TO_TICKS(1000));
+                    continue;
+                } else {
+                    sd_demount();
+                    vTaskDelay(pdMS_TO_TICKS(1000));
+                    continue;
+                }
+            }
+        } else {
+            if (init_sd() != ESP_OK){
                 vTaskDelay(pdMS_TO_TICKS(1000));
-            } else if (save_ret == ESP_OK){
-                receive_queue_storage(&data);
-                s_sd_invalid_count = 0;
-            } else
-                vTaskDelay(pdMS_TO_TICKS(1000));
+                continue;
+            }
+
+            s_sd_invalid_count = 0;
         }
     }
 }
@@ -142,23 +164,6 @@ esp_err_t save_data_task_create(void){
     ESP_RETURN_ON_FALSE(task_check == pdPASS, ESP_ERR_NO_MEM, TAG, "Failed to create save task");
 
     return ESP_OK;
-}
-
-esp_err_t sd_demount(void){
-    esp_err_t ret = ESP_OK;
-
-    ESP_GOTO_ON_ERROR(esp_vfs_fat_sdcard_unmount(MOUNT_POINT, s_card), err, TAG, "Failed to unmount SD card");
-
-    s_card = NULL;
-    s_sd_initied = false;
-
-    return ret;
-
-    err:
-        s_card = NULL;
-        s_sd_initied = false;
-
-        return ret;
 }
 
 bool sd_get_status(void){

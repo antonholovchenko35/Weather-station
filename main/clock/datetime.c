@@ -175,7 +175,31 @@ static void rtc_sync_task(void *arg){
 }
 
 esp_err_t rtc_sync_task_create(void){
-    init_timer();
+    ESP_RETURN_ON_ERROR(init_timer(), TAG, "Unable to init DS3231");
+
+    struct tm ds3231_time;
+    time_struct_t rtc_time;
+    if (get_time(&rtc_time) != ESP_OK)
+        ESP_LOGW(TAG, "Unable to syncronize time before using");
+    else {
+        ds3231_time = (struct tm){
+            .tm_year = rtc_time.tm_year - 1900,
+            .tm_mon = rtc_time.tm_mon - 1,
+            .tm_mday = rtc_time.tm_mday,
+            .tm_hour = rtc_time.tm_hour,
+            .tm_min = rtc_time.tm_min,
+            .tm_sec = rtc_time.tm_sec
+        };
+        
+        time_t ds3231_t = mktime(&ds3231_time);
+        
+        struct timeval tv = {
+            .tv_sec = ds3231_t,
+            .tv_usec = 0
+        };
+
+        settimeofday(&tv, NULL);
+    }
 
     BaseType_t err = xTaskCreate(rtc_sync_task, "SyncTimeTask", 4096, NULL, 1, NULL);
     ESP_RETURN_ON_FALSE(err == pdPASS, ESP_ERR_NO_MEM, TAG, "Failed to create time sync task");

@@ -25,6 +25,9 @@ typedef struct {
     float ds18b20_temp;         ///< Temperature from DS18B20 (out)
     bool  ds18b20_valid;        ///< Validity of data from DS18B20
 
+    uint8_t battery_soc;          ///< Battery state of charge, %
+    bool battery_valid;
+
     time_struct_t time_read;    ///< the time of sensors reading
 } data_sensors_t;
 

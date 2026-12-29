@@ -1,5 +1,4 @@
-idf_component_register(SRCS "components/ui_comp_data_cards.c"
-                            "components/ui_comp.c"
+idf_component_register(SRCS
                             "components/ui_comp_hook.c"
                             "screens/ui_Screen1.c"
                             "screens/ui_Screen2.c"

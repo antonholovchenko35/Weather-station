@@ -98,3 +98,8 @@ void change_date_time(lv_event_t * e)
 
     set_time(&time_to_set);
 }
+
+void change_outdoor_sensor(lv_event_t * e)
+{
+	return;
+}

@@ -13,16 +13,28 @@ static const char *TAG = "MAX17043";
 static max17043_handle_t s_gauge = NULL;
 
 esp_err_t max17043_sensor_init(i2c_master_bus_handle_t i2c_bus){
+    esp_err_t ret = ESP_OK;
     i2c_master_bus_handle_t bus = get_i2c_handle();
 
     ESP_RETURN_ON_ERROR(i2c_master_probe(bus, MAX17043_I2C_ADDR, 200), TAG, "Failed to probe MAX17043: device not found"); 
     
+    if (s_gauge != NULL)
+        max17043_delete(s_gauge);
+    
     s_gauge = max17043_create(bus, MAX17043_I2C_ADDR);
-    ESP_RETURN_ON_FALSE(s_gauge != NULL, ESP_FAIL, TAG, "Failed to create MAX17043 handle");
-
+    ESP_GOTO_ON_FALSE(s_gauge != NULL, ESP_FAIL, err, TAG, "Failed to create MAX17043 handle");
+    
     vTaskDelay(pdMS_TO_TICKS(500));  // wait for the first SOC update
 
-    return ESP_OK;
+    return ret;
+
+    err:
+        if (s_gauge != NULL){
+            max17043_delete(s_gauge);
+            s_gauge = NULL;
+        }
+
+        return ret;
 }
 
 esp_err_t max17043_sensor_get_soc(uint8_t *soc_percent){

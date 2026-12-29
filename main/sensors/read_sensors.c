@@ -6,6 +6,7 @@
 #include "data_bus/data_bus.h"
 #include "periph_buses/periph_buses.h"
 #include "settings/settings.h"
+#include "max17043_sensor.h"
 
 #include "driver/i2c_master.h"
 #include "freertos/FreeRTOS.h"
@@ -29,6 +30,9 @@ static i2c_master_bus_handle_t s_i2c_bus;
 
 static uint8_t s_bme280_invalid_count = 0;
 static uint8_t s_ds18b20_invalid_count = 0;
+static uint8_t s_max17043_invalid_count = 0;
+
+static bool s_max17043_not_accessible = true;
 
 static i2c_master_dev_handle_t s_bme280_i2c;
 
@@ -115,6 +119,28 @@ static esp_err_t read_bme(void){
     return ESP_OK;
 }
 
+static esp_err_t read_max17043(void){
+    uint8_t soc;
+    if (max17043_sensor_get_soc(&soc) != ESP_OK){
+        s_max17043_invalid_count++;
+
+        if (s_max17043_invalid_count >= 5){
+            s_max17043_not_accessible = true;
+            return ESP_FAIL;
+        }
+
+        return ESP_OK;
+    } else {
+        s_max17043_not_accessible = false;
+        s_max17043_invalid_count = 0;
+    }
+
+    s_data.battery_soc   = soc;
+    s_data.battery_valid = true;
+
+    return ESP_OK;
+}
+
 static void read_ds18b20(void){
     esp_err_t err = ds18b20_measure_and_read(DS18B20_PIN, DS18X20_ANY, &s_data.ds18b20_temp);
 
@@ -137,6 +163,7 @@ static void read_sensors_task(void *arg){
     for (; ;) {
         s_data.bme280_valid = false;
         s_data.ds18b20_valid = false;
+        s_data.battery_valid = false;
 
         if (!bme280_not_accessible)
             read_bme();
@@ -148,6 +175,15 @@ static void read_sensors_task(void *arg){
         }
 
         read_ds18b20();
+
+        if (!s_max17043_not_accessible)
+            read_max17043();
+        else {
+            if (max17043_sensor_init(s_i2c_bus) == ESP_OK){
+                s_max17043_not_accessible = false;
+                s_max17043_invalid_count = 0;
+            }
+        }
 
         time_t now = time(NULL);
         struct tm now_tm;
@@ -187,6 +223,13 @@ esp_err_t read_sensors_task_create(void){
         ESP_LOGW(TAG, "Error durig bme initialization: cant initialize it");
     } else
         bme280_not_accessible = false;
+
+    esp_err_t max17043_ret = max17043_sensor_init(s_i2c_bus);
+    if (max17043_ret != ESP_OK){
+        s_max17043_not_accessible = true;
+        ESP_LOGW(TAG, "Error during max17043 initialization: cant initialize it");
+    } else
+        s_max17043_not_accessible = false;
 
     BaseType_t err = xTaskCreate(read_sensors_task, "Read_Sensors", 4096, NULL, 2, NULL);
     ESP_RETURN_ON_FALSE(err == pdPASS, ESP_ERR_NO_MEM, TAG, "Failed to create read sensors task");

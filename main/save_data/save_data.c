@@ -17,7 +17,7 @@
 #include "esp_check.h"
 
 #define MOUNT_POINT     "/sdcard"
-#define MESSAGE_SIZE    44
+#define MESSAGE_SIZE    52
 
 static const char *TAG = "SD";
 
@@ -69,13 +69,32 @@ static esp_err_t save_data_sd(data_sensors_t *data){
     fseek(f, 0, SEEK_END);
     long position = ftell(f);
     if (position == 0)
-        fprintf(f, "TIME,TEMP,HUM,PRES\n");
+        fprintf(f, "TIME,TEMP_OUT,TEMP_OUT_OK,TEMP_OUT_SRC,HUM,HUM_OK,PRES,PRES_OK\n");
 
     if (data->bme280_valid || data->ds18b20_valid){
-        fprintf(f, "%d-%02d-%02dT%02d:%02d:%02d,%+07.3f,%06.2f,%08.3f\n",
+        float temp  = data->ds18b20_valid ? data->ds18b20_temp : 0.0f;
+        float hum   = data->bme280_valid ? data->bme280_hum : 0.0f;
+        float press = data->bme280_valid ? data->bme280_press : 0.0f;
+
+        if (temp > 99.999f)
+            temp = 99.999f;
+        else if (temp < -99.999f)
+            temp = -99.999f;
+
+        if (hum > 100.0f)
+            hum = 100.0f;
+        else if (hum < 0.0f)
+            hum = 0.0f;
+
+        if (press > 9999.999f)
+            press = 9999.999f;
+        else if (press < 0.0f)
+            press = 0.0f;
+
+        fprintf(f, "%04d-%02d-%02dT%02d:%02d:%02d,%+07.3f,%d,%d,%06.2f,%d,%08.3f,%d\n",
             data->time_read.tm_year, data->time_read.tm_mon, data->time_read.tm_mday,
             data->time_read.tm_hour, data->time_read.tm_min, data->time_read.tm_sec,
-            data->ds18b20_temp, data->bme280_hum, data->bme280_press);
+            temp, data->ds18b20_valid, 0, hum, data->bme280_valid, press, data->bme280_valid);
     }
 
     fclose(f);
